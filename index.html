@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuujin — Design Resource Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+[data-theme="dark"]{
+  --bg:#0f0f0f;--sidebar:#141414;--surface:#1a1a1a;--surface2:#222;--surface3:#2a2a2a;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#f0f0f0;--text2:#888;--text3:#555;
+  --logo-fg:#0f0f0f;--logo-bg:#f0f0f0;
+  --btn-bg:#222;--btn-border:rgba(255,255,255,0.12);--btn-color:#888;--sel-bg:#222;
+}
+[data-theme="light"]{
+  --bg:#f4f4f4;--sidebar:#fff;--surface:#fff;--surface2:#f0f0f0;--surface3:#e5e5e5;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.13);
+  --text:#111;--text2:#666;--text3:#aaa;
+  --logo-fg:#fff;--logo-bg:#111;
+  --btn-bg:#f0f0f0;--btn-border:rgba(0,0,0,0.12);--btn-color:#555;--sel-bg:#f0f0f0;
+}
+
+html,body{height:100%}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* TOPBAR */
+.topbar{height:52px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;background:var(--sidebar);z-index:10;transition:background .2s,border-color .2s}
+.logo{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.3px;white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:7px}
+.logo-icon{width:26px;height:26px;background:var(--logo-bg);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
+.search-wrap{flex:1;max-width:400px;position:relative}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;display:flex}
+.search-input{width:100%;font-family:'Inter',sans-serif;font-size:13px;padding:7px 12px 7px 32px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);outline:none;transition:border-color .15s,background .2s}
+.search-input::placeholder{color:var(--text3)}
+.search-input:focus{border-color:rgba(128,128,128,.4)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sort-select{font-family:'Inter',sans-serif;font-size:12px;padding:6px 10px;background:var(--sel-bg);border:1px solid var(--border2);border-radius:7px;color:var(--text2);outline:none;cursor:pointer;transition:background .2s}
+.count-badge{font-size:12px;color:var(--text2);white-space:nowrap}
+.theme-toggle{width:32px;height:32px;border-radius:8px;background:var(--btn-bg);border:1px solid var(--btn-border);color:var(--btn-color);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;flex-shrink:0}
+.theme-toggle:hover{border-color:var(--border2);color:var(--text)}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);overflow-y:auto;padding:16px 10px;scrollbar-width:thin;scrollbar-color:var(--surface3) transparent;transition:background .2s,border-color .2s}
+.sidebar-section{margin-bottom:24px}
+.sidebar-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--text2);transition:background .12s,color .12s;user-select:none;gap:8px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--surface2);color:var(--text)}
+.nav-item-left{display:flex;align-items:center;gap:8px;min-width:0}
+.nav-item-icon{font-size:13px;flex-shrink:0;opacity:.8}
+.nav-item-text{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-count{font-size:11px;color:var(--text3);flex-shrink:0}
+.tag-group{display:flex;flex-direction:column;gap:2px}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--surface3) transparent}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s,background .2s;animation:fadeIn .3s both;position:relative}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card-thumb{aspect-ratio:16/10;background:var(--surface2);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.card-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.card:hover .card-thumb img{transform:scale(1.03)}
+.thumb-skeleton{width:100%;height:100%;background:linear-gradient(90deg,var(--surface2) 25%,var(--surface3) 50%,var(--surface2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.card-hover-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .15s;display:flex;align-items:center;justify-content:center}
+.card:hover .card-hover-overlay{opacity:1}
+.hover-btn{font-family:'Inter',sans-serif;font-size:12px;font-weight:500;padding:7px 20px;border-radius:8px;border:none;cursor:pointer;background:#fff;color:#000;transition:opacity .12s}
+.hover-btn:hover{opacity:.85}
+
+.cat-badge{position:absolute;top:8px;left:8px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:100px;letter-spacing:.03em;backdrop-filter:blur(8px)}
+
+.save-btn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:7px;background:rgba(20,20,20,.7);border:1px solid rgba(255,255,255,.12);color:#888;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s,color .15s;backdrop-filter:blur(6px)}
+.card:hover .save-btn{opacity:1}
+.save-btn.saved{opacity:1;color:#f87171}
+
+.card-body{padding:10px 12px 11px}
+.card-app{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-screen{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.empty{grid-column:1/-1;padding:80px 0;text-align:center;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty h3{font-size:15px;color:var(--text2);margin-bottom:6px}
+.empty p{font-size:13px}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="#" class="logo">
+    <div class="logo-icon">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="1" width="5" height="5" rx="1.5" fill="var(--logo-fg)"/>
+        <rect x="8" y="1" width="5" height="5" rx="1.5" fill="var(--logo-fg)"/>
+        <rect x="1" y="8" width="5" height="5" rx="1.5" fill="var(--logo-fg)"/>
+        <rect x="8" y="8" width="5" height="5" rx="1.5" fill="var(--logo-fg)"/>
+      </svg>
+    </div>
+Fuujin — Resource Library
+  </a>
+  <div class="search-wrap">
+    <span class="search-icon">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M9.5 9.5L12.5 12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search resources…">
+  </div>
+  <div class="topbar-right">
+    <select class="sort-select" id="sortSelect">
+      <option value="default">Default</option>
+      <option value="az">A → Z</option>
+    </select>
+    <span class="count-badge" id="countBadge">14 resources</span>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Browse</div>
+      <div class="tag-group">
+        <div class="nav-item active" data-cat="all">
+          <div class="nav-item-left"><span class="nav-item-icon">◈</span><span class="nav-item-text">All resources</span></div>
+          <span class="nav-count"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Category</div>
+      <div class="tag-group">
+        
+        <div class="nav-item" data-cat="Inspiration">
+          <div class="nav-item-left"><span class="nav-item-icon">✦</span><span class="nav-item-text">Inspiration</span></div>
+          <span class="nav-count">1</span>
+        </div>
+        <div class="nav-item" data-cat="UI Components">
+          <div class="nav-item-left"><span class="nav-item-icon">⬡</span><span class="nav-item-text">UI Components</span></div>
+          <span class="nav-count">10</span>
+        </div>
+        <div class="nav-item" data-cat="Figma">
+          <div class="nav-item-left"><span class="nav-item-icon">◧</span><span class="nav-item-text">Figma</span></div>
+          <span class="nav-count">1</span>
+        </div>
+        <div class="nav-item" data-cat="Icons">
+          <div class="nav-item-left"><span class="nav-item-icon">★</span><span class="nav-item-text">Icons</span></div>
+          <span class="nav-count">6</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Stack</div>
+      <div class="tag-group">
+        <div class="nav-item" data-cat="Tailwind">
+          <div class="nav-item-left"><span class="nav-item-icon">◎</span><span class="nav-item-text">Tailwind CSS</span></div>
+          <span class="nav-count">8</span>
+        </div>
+        <div class="nav-item" data-cat="CSS">
+  <div class="nav-item-left">
+    <span class="nav-item-icon">◇</span>
+    <span class="nav-item-text">CSS</span>
+  </div>
+  <span class="nav-count">4</span>
+</div>
+
+
+        <div class="nav-item" data-cat="React">
+          <div class="nav-item-left"><span class="nav-item-icon">◌</span><span class="nav-item-text">React / shadcn</span></div>
+          <span class="nav-count">2</span>
+        </div>
+        <div class="nav-item" data-cat="SVG">
+          <div class="nav-item-left"><span class="nav-item-icon">◇</span><span class="nav-item-text">SVG</span></div>
+          <span class="nav-count">5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+  <div class="sidebar-label">Hosting</div>
+  <div class="tag-group">
+    <div class="nav-item" data-cat="Hosting">
+      <div class="nav-item-left">
+        <span class="nav-item-icon">☁</span>
+        <span class="nav-item-text">Free Hosting</span>
+      </div>
+      <span class="nav-count">1</span>
+    </div>
+  </div>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-label">Tools</div>
+  <div class="tag-group">
+    <div class="nav-item" data-cat="Tools">
+      <div class="nav-item-left">
+        <span class="nav-item-icon">⚒</span>
+        <span class="nav-item-text">Tools</span>
+      </div>
+      <span class="nav-count">2</span>
+    </div>
+    <div class="nav-item" data-cat="Animation">
+      <div class="nav-item-left">
+        <span class="nav-item-icon">✺</span>
+        <span class="nav-item-text">Animation</span>
+      </div>
+      <span class="nav-count">2</span>
+    </div>
+  </div>
+</div>
+
+<div class="sidebar-section">
+  <div class="sidebar-label">Assets</div>
+  <div class="tag-group">
+    <div class="nav-item" data-cat="Assets">
+      <div class="nav-item-left">
+        <span class="nav-item-icon">◍</span>
+        <span class="nav-item-text">Assets</span>
+      </div>
+      <span class="nav-count">1</span>
+    </div>
+  </div>
+</div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">License</div>
+      <div class="tag-group">
+        <div class="nav-item" data-cat="Free">
+          <div class="nav-item-left"><span class="nav-item-icon">◐</span><span class="nav-item-text">Free</span></div>
+          <span class="nav-count">8</span>
+        </div>
+        <div class="nav-item" data-cat="Freemium">
+          <div class="nav-item-left"><span class="nav-item-icon">◑</span><span class="nav-item-text">Freemium</span></div>
+          <span class="nav-count">2</span>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <main class="main">
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script>
+const resources = [
+  {
+    id:1, app:"Land-book", screen:"Landing page inspiration",
+    cat:"Inspiration", stack:[], license:"Free",
+    color:"#0b0d13", accent:"#7c6dfa", mockType:"feed",
+    badge:"Inspiration", badgeColor:"rgba(80,60,130,.85)", badgeText:"#c4a0f7",
+    link:"https://land-book.com/"
+  },
+  {
+    id:2, app:"Figcomponents", screen:"Figma component library",
+    cat:"Figma", stack:[], license:"Freemium",
+    color:"#1a1a2e", accent:"#a78bfa", mockType:"board",
+    badge:"Figma", badgeColor:"rgba(70,60,110,.85)", badgeText:"#c4a0f7",
+    link:"https://www.figcomponents.com/"
+  },
+  {
+    id:3, app:"FlyonUI", screen:"Tailwind UI component library",
+    cat:"UI Components", stack:["Tailwind"], license:"Free",
+    color:"#0f1117", accent:"#38bdf8", mockType:"dash",
+    badge:"UI Kit", badgeColor:"rgba(30,70,100,.85)", badgeText:"#7dc8f7",
+    link:"https://flyonui.com"
+  },
+  {
+    id:4, app:"MerakiUI", screen:"Tailwind CSS components",
+    cat:"UI Components", stack:["Tailwind"], license:"Free",
+    color:"#0f172a", accent:"#818cf8", mockType:"list",
+    badge:"UI Kit", badgeColor:"rgba(30,70,100,.85)", badgeText:"#7dc8f7",
+    link:"https://merakiui.com/components"
+  },
+  {
+    id:5, app:"DaisyUI", screen:"Tailwind CSS plugin",
+    cat:"UI Components", stack:["Tailwind"], license:"Free",
+    color:"#1d1b26", accent:"#f471b5", mockType:"onboard",
+    badge:"UI Kit", badgeColor:"rgba(30,70,100,.85)", badgeText:"#7dc8f7",
+    link:"https://daisyui.com/?lang=en"
+  },
+  {
+    id:6, app:"HyperUI", screen:"Open source Tailwind components",
+    cat:"UI Components", stack:["Tailwind"], license:"Free",
+    color:"#111827", accent:"#34d399", mockType:"settings",
+    badge:"UI Kit", badgeColor:"rgba(30,70,100,.85)", badgeText:"#7dc8f7",
+    link:"https://www.hyperui.dev/components/application/details-list"
+  },
+  {
+    id:7, app:"shadcn/ui", screen:"React component system",
+    cat:"UI Components", stack:["React"], license:"Free",
+    color:"#09090b", accent:"#e2e8f0", mockType:"dash",
+    badge:"React", badgeColor:"rgba(30,60,80,.85)", badgeText:"#7dc8f7",
+    link:"https://ui.shadcn.com/docs/components/accordion"
+  },
+  {
+    id:8, app:"Feather Icons", screen:"Open source SVG icons",
+    cat:"Icons", stack:["SVG"], license:"Free",
+    color:"#0d0d10", accent:"#a0aec0", mockType:"profile",
+    badge:"Icons", badgeColor:"rgba(50,50,70,.85)", badgeText:"#b0b8cc",
+    link:"https://feathericons.com/"
+  },
+  {
+    id:9, app:"Flaticon", screen:"Vector icon & sticker library",
+    cat:"Icons", stack:[], license:"Freemium",
+    color:"#061328", accent:"#00a3e0", mockType:"feed",
+    badge:"Icons", badgeColor:"rgba(50,50,70,.85)", badgeText:"#b0b8cc",
+    link:"https://www.flaticon.com/"
+  },
+  {
+    id:10, app:"Heroicons", screen:"SVG icons by Tailwind Labs",
+    cat:"Icons", stack:["SVG","Tailwind"], license:"Free",
+    color:"#111827", accent:"#6366f1", mockType:"board",
+    badge:"Icons", badgeColor:"rgba(50,50,70,.85)", badgeText:"#b0b8cc",
+    link:"https://heroicons.com/"
+  },
+  {
+  id:12, app:"Omatsuri", screen:"Design tools & generators",
+  cat:"Tools", stack:[], license:"Free",
+  color:"#111827", accent:"#f59e0b", mockType:"feed",
+  badge:"Tools", badgeColor:"rgba(100,70,30,.85)", badgeText:"#fcd34d",
+  link:"https://omatsuri.app/"
+},
+{
+  id:13, app:"Uiverse", screen:"UI elements & components",
+  cat:"UI Components", stack:["CSS"], license:"Free",
+  color:"#0b0d13", accent:"#8b5cf6", mockType:"board",
+  badge:"UI Kit", badgeColor:"rgba(60,40,100,.85)", badgeText:"#c4b5fd",
+  link:"https://uiverse.io/elements"
+},
+{
+  id:14, app:"Animate.css", screen:"CSS animation library",
+  cat:["UI Components","Animation"], stack:["CSS"], license:"Free",
+  color:"#1f2937", accent:"#22c55e", mockType:"onboard",
+  badge:["Animation","UI Components"], badgeColor:"rgba(30,80,50,.85)", badgeText:"#86efac",
+  link:"https://animate.style/"
+},
+{
+  id:15, app:"Lucide", screen:"Open-source icon library",
+  cat:"Icons", stack:["SVG"], license:"Free",
+  color:"#0b0d13", accent:"#94a3b8", mockType:"profile",
+  badge:"Icons", badgeColor:"rgba(50,50,70,.85)", badgeText:"#b0b8cc",
+  link:"https://lucide.dev/"
+},
+{
+  id:16, app:"Tail Animista", screen:"Tailwind animation generator",
+  cat:["UI Components","Animation"], stack:["Tailwind","CSS"], license:"Free",
+  color:"#111827", accent:"#f472b6", mockType:"onboard",
+  badge:["Animation","UI Components"], badgeColor:"rgba(80,30,60,.85)", badgeText:"#f9a8d4",
+  link:"https://tail-animista.vercel.app/"
+},
+{
+  id:17, app:"Vercel", screen:"Frontend deployment platform",
+  cat:["Hosting","Tools"], stack:[], license:"Freemium",
+  color:"#000000", accent:"#ffffff", mockType:"dash",
+  badge:["Hosting","Platform"], badgeColor:"rgba(80,80,80,.85)", badgeText:"#e5e5e5",
+  link:"https://vercel.com/"
+},
+{
+  id:18, app:"css.gg", screen:"Minimal CSS & SVG icons",
+  cat:"Icons", stack:["CSS","SVG"], license:"Free",
+  color:"#0f172a", accent:"#22d3ee", mockType:"profile",
+  badge:"Icons", badgeColor:"rgba(50,50,70,.85)", badgeText:"#b0b8cc",
+  link:"https://css.gg/"
+},
+{
+  id:19, app:"Phosphor Icons", screen:"Flexible icon family",
+  cat:"Icons", stack:["SVG"], license:"Free",
+  color:"#020617", accent:"#a78bfa", mockType:"profile",
+  badge:"Icons", badgeColor:"rgba(50,50,70,.85)", badgeText:"#b0b8cc",
+  link:"https://phosphoricons.com/"
+},
+{
+  id:20, app:"Wannathis", screen:"Pixel 3D illustrations",
+  cat:"Assets", stack:[], license:"Freemium",
+  color:"#111827", accent:"#fb7185", mockType:"feed",
+  badge:"Assets", badgeColor:"rgba(80,40,50,.85)", badgeText:"#fda4af",
+  link:"https://wannathis.one/products/pixel-3d-illustrations"
+},
+{
+  id:21, app:"Magic UI", screen:"Tweet card component",
+  cat:"UI Components", stack:["React","Tailwind"], license:"Free",
+  color:"#020617", accent:"#22c55e", mockType:"board",
+  badge:"React", badgeColor:"rgba(30,60,80,.85)", badgeText:"#7dc8f7",
+  link:"https://magicui.design/docs/components/tweet-card"
+},
+{
+  id:22, app:"Preline UI", screen:"Tailwind component library",
+  cat:"UI Components", stack:["Tailwind"], license:"Free",
+  color:"#0f172a", accent:"#38bdf8", mockType:"list",
+  badge:"UI Kit", badgeColor:"rgba(30,70,100,.85)", badgeText:"#7dc8f7",
+  link:"https://preline.co/"
+},
+];
+
+let activeCategory = 'all', searchQuery = '', sortMode = 'default';
+let saved = new Set(), isDark = true;
+
+/* ── THEME ── */
+document.getElementById('themeToggle').addEventListener('click', () => {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+});
+
+/* ── MOCK BUILDER ── */
+function mock(type, bg, accent) {
+  const dk = isDarkBg(bg);
+  const ln = dk ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)';
+  const bl = dk ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+  const ao = accent + '55';
+  const t = {
+    feed:`<div style="background:${bg};width:100%;height:100%;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:8px">
+      <div style="height:5px;width:50%;border-radius:3px;background:${ln}"></div>
+      <div style="height:5px;width:80%;border-radius:3px;background:${ln}"></div>
+      <div style="flex:1;border-radius:6px;background:${ao};margin-top:4px"></div>
+      <div style="height:5px;width:70%;border-radius:3px;background:${ln}"></div>
+      <div style="flex:.8;border-radius:6px;background:${bl}"></div>
+      <div style="flex:.8;border-radius:6px;background:${bl}"></div>
+    </div>`,
+    dash:`<div style="background:${bg};width:100%;height:100%;padding:8px;display:flex;flex-direction:column;gap:5px;border-radius:8px">
+      <div style="height:5px;width:55%;border-radius:3px;background:${ln}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0">
+        <div style="height:24px;border-radius:5px;background:${ao}"></div>
+        <div style="height:24px;border-radius:5px;background:${bl}"></div>
+      </div>
+      <div style="flex:1;border-radius:6px;background:${bl}"></div>
+      <div style="height:5px;width:40%;border-radius:3px;background:${ln}"></div>
+    </div>`,
+    list:`<div style="background:${bg};width:100%;height:100%;padding:8px;display:flex;flex-direction:column;gap:7px;border-radius:8px">
+      <div style="height:5px;width:45%;border-radius:3px;background:${ln}"></div>
+      ${[0,1,2,3].map(()=>`<div style="display:flex;align-items:center;gap:6px">
+        <div style="width:20px;height:20px;border-radius:50%;background:${ao};flex-shrink:0"></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+          <div style="height:4px;width:80%;border-radius:2px;background:${ln}"></div>
+          <div style="height:3px;width:55%;border-radius:2px;background:${bl}"></div>
+        </div></div>`).join('')}
+    </div>`,
+    board:`<div style="background:${bg};width:100%;height:100%;padding:8px;display:flex;gap:5px;border-radius:8px">
+      ${[0,1,2].map((_,i)=>`<div style="flex:1;display:flex;flex-direction:column;gap:4px">
+        <div style="height:4px;width:70%;border-radius:2px;background:${ln}"></div>
+        <div style="height:22px;border-radius:5px;background:${i===0?ao:bl}"></div>
+        <div style="height:22px;border-radius:5px;background:${bl}"></div>
+      </div>`).join('')}
+    </div>`,
+    onboard:`<div style="background:${bg};width:100%;height:100%;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:8px">
+      <div style="width:36px;height:36px;border-radius:50%;background:${ao}"></div>
+      <div style="height:5px;width:65%;border-radius:3px;background:${ln}"></div>
+      <div style="height:4px;width:80%;border-radius:2px;background:${bl}"></div>
+      <div style="height:4px;width:70%;border-radius:2px;background:${bl}"></div>
+      <div style="height:22px;width:75%;border-radius:100px;background:${accent};margin-top:6px"></div>
+    </div>`,
+    profile:`<div style="background:${bg};width:100%;height:100%;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:8px">
+      <div style="width:30px;height:30px;border-radius:50%;background:${ao};margin-top:8px"></div>
+      <div style="height:5px;width:50%;border-radius:3px;background:${ln}"></div>
+      <div style="height:3px;width:35%;border-radius:2px;background:${bl}"></div>
+      <div style="width:100%;height:1px;background:${bl};margin:4px 0"></div>
+      ${[0,1,2].map(()=>`<div style="display:flex;align-items:center;gap:5px;width:100%">
+        <div style="width:14px;height:14px;border-radius:4px;background:${bl};flex-shrink:0"></div>
+        <div style="height:4px;flex:1;border-radius:2px;background:${ln}"></div>
+      </div>`).join('')}
+    </div>`,
+    settings:`<div style="background:${bg};width:100%;height:100%;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:8px">
+      <div style="height:5px;width:40%;border-radius:3px;background:${ln}"></div>
+      ${[0,1,2,3].map(()=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid ${bl}">
+        <div style="height:4px;width:55%;border-radius:2px;background:${ln}"></div>
+        <div style="width:20px;height:10px;border-radius:5px;background:${ao}"></div>
+      </div>`).join('')}
+    </div>`,
+  };
+  return t[type] || t.feed;
+}
+
+function isDarkBg(hex) {
+  const c = hex.replace('#','');
+  if(c.length < 6) return true;
+  const r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
+  return (r*299+g*587+b*114)/1000 < 128;
+}
+
+/* ── FILTER ── */
+function getFiltered() {
+  let list = resources.filter(s => {
+    if(activeCategory === 'Saved') return saved.has(s.id);
+  const catOk = activeCategory === 'all'
+  || (Array.isArray(s.cat) ? s.cat.includes(activeCategory) : s.cat === activeCategory)
+  || s.stack.includes(activeCategory)
+  || s.license === activeCategory;
+    const q = searchQuery.toLowerCase();
+    const srch = !q
+  || s.app.toLowerCase().includes(q)
+  || s.screen.toLowerCase().includes(q)
+  || (Array.isArray(s.cat)
+      ? s.cat.join(' ').toLowerCase().includes(q)
+      : s.cat.toLowerCase().includes(q))
+  || s.stack.join(' ').toLowerCase().includes(q);
+    return catOk && srch;
+  });
+  if(sortMode === 'az') list = [...list].sort((a,b) => a.app.localeCompare(b.app));
+  return list;
+}
+
+/* ── RENDER ── */
+function render() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('grid');
+  document.getElementById('countBadge').textContent = filtered.length + ' resource' + (filtered.length !== 1 ? 's' : '');
+
+  if(!filtered.length) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">◈</div><h3>Nothing found</h3><p>Try a different filter or search</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((s,i) => {
+    const screenshotUrl = `https://api.microlink.io/?url=${encodeURIComponent(s.link)}&screenshot=true&meta=false&embed=screenshot.url&waitFor=1500`;
+    return `
+    <div class="card" style="animation-delay:${i*.04}s" onclick="window.open('${s.link}','_blank')">
+      <div class="card-thumb">
+        <div class="thumb-skeleton" id="skel-${s.id}"></div>
+        <img
+          src="${screenshotUrl}"
+          alt="${s.app}"
+          style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"
+          onload="this.style.display='block';document.getElementById('skel-${s.id}').style.display='none'"
+          onerror="this.style.display='none';document.getElementById('skel-${s.id}').style.background='var(--surface3)'"
+        >
+        ${Array.isArray(s.badge)
+  ? s.badge.map(b => `
+    <span class="cat-badge" style="background:${s.badgeColor};color:${s.badgeText};top:${8 + (s.badge.indexOf(b)*20)}px">
+      ${b}
+    </span>
+  `).join('')
+  : `<span class="cat-badge" style="background:${s.badgeColor};color:${s.badgeText}">
+      ${s.badge}
+    </span>`
+}
+        <button class="save-btn${saved.has(s.id)?' saved':''}" onclick="event.stopPropagation();toggleSave(${s.id})">${saved.has(s.id)?'♥':'♡'}</button>
+        <div class="card-hover-overlay">
+          <button class="hover-btn" onclick="event.stopPropagation();window.open('${s.link}','_blank')">Open site →</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-app">${s.app}</div>
+        <div class="card-screen">${s.screen}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSave(id) {
+  if(saved.has(id)) saved.delete(id); else saved.add(id);
+  document.getElementById('savedCount').textContent = saved.size;
+  render();
+}
+
+/* ── EVENTS ── */
+document.querySelectorAll('[data-cat]').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('[data-cat]').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    activeCategory = el.dataset.cat;
+    render();
+  });
+});
+document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; render(); });
+document.getElementById('sortSelect').addEventListener('change', e => { sortMode = e.target.value; render(); });
+
+render();
+</script>
+</body>
+</html>
